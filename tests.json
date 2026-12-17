@@ -1,0 +1,12 @@
+[
+  {
+    "rule": "rules/proc_creation_win_fsutil_createnew_large_file.yml",
+    "sample": "samples/fsutil_large_match.json",
+    "expected_match": true
+  },
+  {
+    "rule": "rules/proc_creation_win_fsutil_createnew_large_file.yml",
+    "sample": "samples/fsutil_small_nomatch.json",
+    "expected_match": false
+  }
+]
