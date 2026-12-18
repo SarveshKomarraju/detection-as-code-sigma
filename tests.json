@@ -7,6 +7,6 @@
   {
     "rule": "rules/proc_creation_win_fsutil_createnew_large_file.yml",
     "sample": "samples/fsutil_small_nomatch.json",
-    "expected_match": true
+    "expected_match": false
   }
 ]
