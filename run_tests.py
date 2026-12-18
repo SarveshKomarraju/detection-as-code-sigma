@@ -2,7 +2,10 @@ import json
 from sigma.backends.sqlite import sqlite
 from sigma.collection import SigmaCollection
 import sqlite3
+import re
 backend = sqlite.sqliteBackend()
+def regexp(pattern, text):
+        return re.search(pattern, text) is not None
 with open('tests.json', 'r', encoding='utf-8') as f:
     tests = json.load(f)
 for test in tests:
@@ -20,3 +23,9 @@ for test in tests:
     logs = sample.keys()
     conn.execute("CREATE TABLE logs ({});".format(", ".join(logs)))
     conn.execute("INSERT INTO logs VALUES ({});".format(", ".join(["?"] * len(logs))), tuple(sample.values()))
+    conn.create_function("REGEXP", 2, regexp)
+    rows = conn.execute(query).fetchall()
+    if rows == []:
+        print("False")
+    else:
+        print("True")
