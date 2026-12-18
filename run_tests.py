@@ -1,6 +1,7 @@
 import json
 from sigma.backends.sqlite import sqlite
 from sigma.collection import SigmaCollection
+import sqlite3
 backend = sqlite.sqliteBackend()
 with open('tests.json', 'r', encoding='utf-8') as f:
     tests = json.load(f)
@@ -15,3 +16,7 @@ for test in tests:
     with open(test["sample"], 'r', encoding='utf-8') as f:
         sample = json.load(f)
     print(sample.keys())
+    conn = sqlite3.connect(":memory:")
+    logs = sample.keys()
+    conn.execute("CREATE TABLE logs ({});".format(", ".join(logs)))
+    conn.execute("INSERT INTO logs VALUES ({});".format(", ".join(["?"] * len(logs))), tuple(sample.values()))
