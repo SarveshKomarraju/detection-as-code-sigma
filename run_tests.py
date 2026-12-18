@@ -3,11 +3,13 @@ from sigma.backends.sqlite import sqlite
 from sigma.collection import SigmaCollection
 import sqlite3
 import re
+import sys
 backend = sqlite.sqliteBackend()
 def regexp(pattern, text):
         return re.search(pattern, text) is not None
 with open('tests.json', 'r', encoding='utf-8') as f:
     tests = json.load(f)
+failed = False
 for test in tests:
     print(test["rule"])
     print(test["sample"])
@@ -27,5 +29,16 @@ for test in tests:
     rows = conn.execute(query).fetchall()
     if rows == []:
         print("False")
+        matched = False
     else:
         print("True")
+        matched = True
+    if matched != test["expected_match"]:
+        print("FAIL")
+        print(test["sample"])
+        failed = True
+    else:
+        print("PASS")
+        print(test["sample"])
+if failed:
+    sys.exit(1)
