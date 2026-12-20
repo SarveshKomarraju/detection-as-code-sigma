@@ -1,0 +1,36 @@
+title: Potential External Email Forwarding Via Microsoft 365 Inbox Rule
+id: e9569d57-6900-4dd5-96e8-75b5cfb14050
+status: experimental
+description: Detects when a Microsoft 365 inbox rule is created or edited to forward mail to an external address. An attacker may use this external email as a way to read conversations about invoices and payments, allowing them to intervene at the right moment. If you are deploying this rule, the company domain it uses is merely an example and must be changed.
+author: Sarvesh Komarraju
+date: 2026-12-19
+tags:
+    - attack.collection
+    - attack.t1114.003
+logsource:
+    product: m365
+    service: audit
+detection:
+    selection_operation:
+        Operation:
+            - 'New-InboxRule'
+            - 'Set-InboxRule'
+    selection_forward:
+        ForwardTo|contains: '@'
+    filter_forward:
+        ForwardTo|re|i: '^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)*contoso\.com(?:[,;\s]+[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)*contoso\.com)*$'
+    selection_redirect:
+        RedirectTo|contains: '@'
+    filter_redirect:
+        RedirectTo|re|i: '^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)*contoso\.com(?:[,;\s]+[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)*contoso\.com)*$'
+    selection_attachment:
+        ForwardAsAttachmentTo|contains: '@'
+    filter_attachment:
+        ForwardAsAttachmentTo|re|i: '^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)*contoso\.com(?:[,;\s]+[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)*contoso\.com)*$'
+    condition: selection_operation and ((selection_forward and not filter_forward) or (selection_redirect and not filter_redirect) or (selection_attachment and not filter_attachment))
+
+falsepositives:
+    - An employee forwarding mail to their personal account
+    - An employee forwarding legal or financial details to a contractor or vendor
+    - A user forwarding incoming requests or alerts to a ticketing system
+level: high
