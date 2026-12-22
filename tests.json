@@ -8,5 +8,15 @@
     "rule": "rules/proc_creation_win_fsutil_createnew_large_file.yml",
     "sample": "samples/fsutil_small_nomatch.json",
     "expected_match": false
+  },
+  {
+    "rule": "rules/microsoft365_inbox_rule_external_forward.yml",
+    "sample": "samples/m365_forward_external_match.json",
+    "expected_match": true
+  },
+  {
+    "rule": "rules/microsoft365_inbox_rule_external_forward.yml",
+    "sample": "samples/m365_forward_internal_nomatch.json",
+    "expected_match": false
   }
 ]

