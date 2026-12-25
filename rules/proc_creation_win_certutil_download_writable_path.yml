@@ -1,0 +1,55 @@
+title: Potential Certutil Non-Certificate Download Via Writable Folder
+id: 37de5116-bf52-4409-84e2-ca27f6ab7091
+status: experimental
+description: Detects certutil downloading a non-certificate file via URL to common locations like Temp, AppData, Public, or ProgramData. Attackers use this because it's a signed, built-in Windows tool that can fetch files, so security tools and app-control settings that block unknown programs often let it through. The rule trusts the output file name because certificate extensions are normally harmless. A download from an extensionless URL with the file saved under a certificate name will not be detected.
+author: Sarvesh Komarraju
+date: 2026-12-22
+tags:
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\certutil.exe'
+        - OriginalFileName: 'CertUtil.exe'
+    selection_flags:
+        CommandLine|contains:
+            - 'urlcache '
+            - 'verifyctl '
+            - 'URL '
+    selection_download:
+        CommandLine|contains:
+            - 'http://'
+            - 'https://'
+            - 'ftp://'
+    selection_path:
+        CommandLine|contains:
+            - '\Temp\'
+            - '%TEMP%'
+            - '%TMP%'
+            - '\AppData\'
+            - '%APPDATA%'
+            - '%LOCALAPPDATA%'
+            - '\Users\Public\'
+            - '%PUBLIC%'
+            - '\ProgramData\'
+            - '%PROGRAMDATA%'
+    filter_cert_ext:
+        CommandLine|endswith:
+            - '.cer'
+            - '.crt'
+            - '.crl'
+            - '.der'
+            - '.p7b'
+            - '.p7c'
+            - '.pem'
+            - '.pfx'
+    selection_suspicious_url:
+        CommandLine|re|i: '\.(?:exe|dll|ps1|bat|cmd|vbs|js|hta|scr|msi|zip|7z)(?:["?\s]|$)'
+    condition: selection_img and selection_flags and selection_download and selection_path and not (filter_cert_ext and not selection_suspicious_url)
+falsepositives:
+    - An admin fetching a tool or script while troubleshooting a machine
+    - Software deployment tools or legacy scripts using certutil to download installers or config files
+level: medium
